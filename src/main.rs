@@ -1,11 +1,23 @@
 use rdev::{Event, EventType, Key, grab};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Receiver, channel};
 
 mod key_sounds;
 mod sound_thread;
 mod stdin_sink;
 
 fn main() {
+    let (callback, rx) = callback_and_channels();
+
+    stdin_sink::stdin_sink();
+
+    sound_thread::sound_thread(rx);
+
+    if let Err(error) = grab(callback) {
+        println!("Error: {:?}", error)
+    }
+}
+
+fn callback_and_channels() -> (impl Fn(Event) -> Option<Event>, Receiver<Key>) {
     let (tx, rx) = channel();
 
     let callback = move |event: Event| -> Option<Event> {
@@ -66,11 +78,5 @@ fn main() {
         Some(event)
     };
 
-    stdin_sink::stdin_sink();
-
-    sound_thread::sound_thread(rx);
-
-    if let Err(error) = grab(callback) {
-        println!("Error: {:?}", error)
-    }
+    (callback, rx)
 }

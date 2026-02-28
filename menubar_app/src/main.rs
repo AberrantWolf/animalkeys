@@ -1,10 +1,8 @@
-use animalkeys_lib::KeySounds;
-use kira::effect::reverb::ReverbBuilder;
-use kira::track::TrackBuilder;
-use kira::{AudioManager, AudioManagerSettings, DefaultBackend};
+use std::thread;
+
+use animalkeys_shared::SoundThread;
 use rdev::grab;
 use std::sync::mpsc::channel;
-use std::thread;
 
 fn main() {
     // Build the event loop (required for tray-icon to work)
@@ -41,32 +39,8 @@ fn main() {
         Some(event)
     };
 
-    // Start sound playback thread
-    let _sound_thread = thread::spawn(move || {
-        let mut manager = AudioManager::<DefaultBackend>::new(AudioManagerSettings::default())
-            .expect("Failed to create audio manager");
-
-        let mut track = manager
-            .add_sub_track({
-                let mut builder = TrackBuilder::new();
-                builder.add_effect(ReverbBuilder::new().damping(0.05).feedback(0.2));
-                builder
-            })
-            .expect("Failed to build track");
-
-        let mut key_sounds = KeySounds::new();
-
-        loop {
-            match rx.recv() {
-                Ok(key_press) => {
-                    if let Some(sound) = key_sounds.sound_for_key(key_press) {
-                        let _ = track.play(sound);
-                    }
-                }
-                Err(_) => break,
-            }
-        }
-    });
+    // Start sound playback thread - uses shared library's SoundThread
+    SoundThread::start(rx);
 
     // Run the event loop for tray icon management
     let _callback_thread = thread::spawn(move || {
@@ -91,7 +65,6 @@ fn main() {
 
     // Cleanup: wait for threads to finish (unreachable, but kept for completeness)
     // let _ = _callback_thread.join();
-    // let _ = _sound_thread.join();
 }
 
 fn load_icon() -> tray_icon::Icon {

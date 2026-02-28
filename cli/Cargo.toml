@@ -1,0 +1,12 @@
+[package]
+name = "animalkeys"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+animalkeys-shared = { path = "../shared_lib" }
+anyhow = "1.0.100"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+rdev = "0.5"

@@ -1,10 +1,10 @@
 [package]
-name = "animalkeys_lib"
+name = "animalkeys-shared"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "animalkeys_lib"
+name = "animalkeys_shared"
 path = "src/lib.rs"
 
 [dependencies]

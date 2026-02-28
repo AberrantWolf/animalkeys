@@ -1,0 +1,12 @@
+[package]
+name = "menubar_app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+animalkeys-shared = { path = "../shared_lib" }
+anyhow = "1.0.100"
+kira = "0.10.8"
+tao = "0.30"
+tray-icon = "0.15"
+rdev = { version = "0.5.3", features = ["unstable_grab"] }

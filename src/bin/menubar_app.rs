@@ -1,70 +1,110 @@
-use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tray_icon::{
-    TrayIconBuilder,
-    menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
-};
+use animalkeys_lib::KeySounds;
+use kira::effect::reverb::ReverbBuilder;
+use kira::track::TrackBuilder;
+use kira::{AudioManager, AudioManagerSettings, DefaultBackend};
+use rdev::grab;
+use std::sync::mpsc::channel;
+use std::thread;
 
 fn main() {
     // Build the event loop (required for tray-icon to work)
-    let event_loop = EventLoopBuilder::new().build();
+    let event_loop = tao::event_loop::EventLoopBuilder::new().build();
 
-    // Create the menu with some items
-    let menu = Menu::new();
-    let item_hello = MenuItem::new("Say Hello", true, None);
-    let item_quit = MenuItem::new("Quit", true, None);
-
-    menu.append(&item_hello).unwrap();
-    menu.append(&PredefinedMenuItem::separator()).unwrap();
+    // Create the menu with quit item
+    let menu = tray_icon::menu::Menu::new();
+    let item_quit = tray_icon::menu::MenuItem::new("Quit", true, None);
     menu.append(&item_quit).unwrap();
 
-    // Load or create an icon (32x32 PNG recommended)
-    // For this example, create a simple colored square icon programmatically
+    // Create green square icon programmatically
     let icon = load_icon();
 
     // Build the tray icon
-    let tray_icon = TrayIconBuilder::new()
+    let tray_icon = tray_icon::TrayIconBuilder::new()
         .with_menu(Box::new(menu))
-        .with_tooltip("Hello Tray!")
+        .with_tooltip("AnimalKeys")
         .with_icon(icon)
         .build()
-        .unwrap();
+        .expect("Failed to build tray icon");
 
     // Event channel for menu clicks
-    let menu_channel = MenuEvent::receiver();
+    let menu_channel = tray_icon::menu::MenuEvent::receiver();
 
-    // Run the event loop
-    event_loop.run(move |_event, _, control_flow| {
-        *control_flow = ControlFlow::Wait;
+    // Set up key capture and sound playback
+    let (tx, rx) = channel();
 
-        // Handle menu item clicks
-        if let Ok(event) = menu_channel.try_recv() {
-            if event.id == item_hello.id() {
-                println!("Hello from the tray!");
-            } else if event.id == item_quit.id() {
-                tray_icon.set_visible(false).ok();
-                *control_flow = ControlFlow::Exit;
+    // Start the key capture callback in background
+    let callback = move |event: rdev::Event| -> Option<rdev::Event> {
+        if let rdev::EventType::KeyPress(key_press) = event.event_type {
+            let _ = tx.send(key_press);
+        }
+        // Return Some(event) to let it pass through, None to consume it
+        Some(event)
+    };
+
+    // Start sound playback thread
+    let _sound_thread = thread::spawn(move || {
+        let mut manager = AudioManager::<DefaultBackend>::new(AudioManagerSettings::default())
+            .expect("Failed to create audio manager");
+
+        let mut track = manager
+            .add_sub_track({
+                let mut builder = TrackBuilder::new();
+                builder.add_effect(ReverbBuilder::new().damping(0.05).feedback(0.2));
+                builder
+            })
+            .expect("Failed to build track");
+
+        let mut key_sounds = KeySounds::new();
+
+        loop {
+            match rx.recv() {
+                Ok(key_press) => {
+                    if let Some(sound) = key_sounds.sound_for_key(key_press) {
+                        let _ = track.play(sound);
+                    }
+                }
+                Err(_) => break,
             }
         }
     });
+
+    // Run the event loop for tray icon management
+    let _callback_thread = thread::spawn(move || {
+        if let Err(error) = grab(callback) {
+            eprintln!("Error during key capture: {:?}", error);
+        }
+    });
+
+    event_loop.run(move |_event, _tray_icon_handle, control_flow| {
+        *control_flow = tao::event_loop::ControlFlow::Wait;
+
+        // Handle menu item clicks
+        if let Ok(event) = menu_channel.try_recv() {
+            if event.id == item_quit.id() {
+                tray_icon.set_visible(false).ok();
+                *control_flow = tao::event_loop::ControlFlow::Exit;
+            }
+        }
+
+        // Note: thread.join() calls are unreachable because event_loop.run() never returns
+    });
+
+    // Cleanup: wait for threads to finish (unreachable, but kept for completeness)
+    // let _ = _callback_thread.join();
+    // let _ = _sound_thread.join();
 }
 
 fn load_icon() -> tray_icon::Icon {
-    // Option 1: Load from file (uncomment if you have an icon.png)
-    // let image = image::open(Path::new("icon.png")).unwrap().into_rgba8();
-    // let (width, height) = image.dimensions();
-    // let rgba = image.into_raw();
-    // tray_icon::Icon::from_rgba(rgba, width, height).unwrap()
-
-    // Option 2: Create a simple 32x32 green square icon for testing
+    // Create a simple 32x32 green square icon for testing
     let width = 32;
     let height = 32;
     let mut rgba = vec![0u8; (width * height * 4) as usize];
 
     for pixel in rgba.chunks_mut(4) {
         pixel[0] = 0; // R
-        pixel[1] = 200; // G
+        pixel[1] = 200; // G - green square
         pixel[2] = 0; // B
-        pixel[3] = 255; // A
+        pixel[3] = 255; // A - fully opaque
     }
 
     tray_icon::Icon::from_rgba(rgba, width, height).unwrap()

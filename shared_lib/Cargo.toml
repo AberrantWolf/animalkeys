@@ -8,6 +8,6 @@ name = "animalkeys_shared"
 path = "src/lib.rs"
 
 [dependencies]
-kira = "0.10.8"
-rand = "0.9.2"
-rdev = { version = "0.5.3", features = ["unstable_grab"] }
+kira = { workspace = true }
+rand = { workspace = true }
+rdev = { workspace = true }

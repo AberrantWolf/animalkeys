@@ -1,8 +1,7 @@
-use std::thread;
+mod icon;
 
-use animalkeys_shared::SoundThread;
-use rdev::grab;
-use std::sync::mpsc::channel;
+use animalkeys_shared::SoundSystem;
+use icon::load_icon;
 
 fn main() {
     // Build the event loop (required for tray-icon to work)
@@ -13,42 +12,28 @@ fn main() {
     let item_quit = tray_icon::menu::MenuItem::new("Quit", true, None);
     menu.append(&item_quit).unwrap();
 
-    // Create green square icon programmatically
-    let icon = load_icon();
-
     // Build the tray icon
     let tray_icon = tray_icon::TrayIconBuilder::new()
         .with_menu(Box::new(menu))
         .with_tooltip("AnimalKeys")
-        .with_icon(icon)
+        .with_icon(load_icon())
         .build()
         .expect("Failed to build tray icon");
 
     // Event channel for menu clicks
     let menu_channel = tray_icon::menu::MenuEvent::receiver();
 
-    // Set up key capture and sound playback
-    let (tx, rx) = channel();
+    // Create the sound system - this handles both callback and sound threading
+    let system = Box::leak(Box::new(SoundSystem::new()));
 
-    // Start the key capture callback in background
-    let callback = move |event: rdev::Event| -> Option<rdev::Event> {
-        if let rdev::EventType::KeyPress(key_press) = event.event_type {
-            let _ = tx.send(key_press);
-        }
-        // Return Some(event) to let it pass through, None to consume it
-        Some(event)
-    };
-
-    // Start sound playback thread - uses shared library's SoundThread
-    SoundThread::start(rx);
-
-    // Run the event loop for tray icon management
-    let _callback_thread = thread::spawn(move || {
-        if let Err(error) = grab(callback) {
+    // Start grabbing keyboard input and playing sounds (in background)
+    std::thread::spawn(move || {
+        if let Err(error) = rdev::grab(system.callback()) {
             eprintln!("Error during key capture: {:?}", error);
         }
     });
 
+    // Run the event loop for tray icon management
     event_loop.run(move |_event, _tray_icon_handle, control_flow| {
         *control_flow = tao::event_loop::ControlFlow::Wait;
 
@@ -64,21 +49,4 @@ fn main() {
     });
 
     // Cleanup: wait for threads to finish (unreachable, but kept for completeness)
-    // let _ = _callback_thread.join();
-}
-
-fn load_icon() -> tray_icon::Icon {
-    // Create a simple 32x32 green square icon for testing
-    let width = 32;
-    let height = 32;
-    let mut rgba = vec![0u8; (width * height * 4) as usize];
-
-    for pixel in rgba.chunks_mut(4) {
-        pixel[0] = 0; // R
-        pixel[1] = 200; // G - green square
-        pixel[2] = 0; // B
-        pixel[3] = 255; // A - fully opaque
-    }
-
-    tray_icon::Icon::from_rgba(rgba, width, height).unwrap()
 }

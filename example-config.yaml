@@ -1,18 +1,24 @@
-sounds:
-  - id: letterA
-    path: ~/sounds/letterA.wav
-  - id: letterB
-    path: ~/sounds/letterB.wav
-  - id: letterC
-    path: ~/sounds/letterC.wav
+# AnimalKeys configuration
+#
+# Each sound entry maps an id to a filename (relative to the sounds directory).
+# Each mapping entry links a rdev::Key name to a sound id.
+#
+# Environment variables:
+#   ANIMALKEYS_SOUNDS_DIR  - override the sounds directory
+#   ANIMALKEYS_CONFIG_PATH - override the config file path
 
-sets:
-  letterA_set:
-    - letterA
-  several_set:
-    - letterA
-    - letterB
-    - letterC
+sounds:
+  - id: letter_a
+    path: a.ogg
+  - id: letter_b
+    path: b.ogg
+  - id: letter_c
+    path: c.ogg
 
 mappings:
-  - id: KEY_A
+  - key: KeyA
+    sound: letter_a
+  - key: KeyB
+    sound: letter_b
+  - key: KeyC
+    sound: letter_c

@@ -1,0 +1,156 @@
+# AnimalKeys configuration
+#
+# Each sound entry maps an id to a filename (relative to the sounds directory).
+# Each mapping entry links a rdev::Key name to a sound id.
+#
+# Environment variables:
+#   ANIMALKEYS_SOUNDS_DIR  - override the sounds directory
+#   ANIMALKEYS_CONFIG_PATH - override the config file path
+
+sounds:
+  - id: letter_a
+    path: a.ogg
+  - id: letter_b
+    path: b.ogg
+  - id: letter_c
+    path: c.ogg
+  - id: letter_d
+    path: d.ogg
+  - id: letter_e
+    path: e.ogg
+  - id: letter_f
+    path: f.ogg
+  - id: letter_g
+    path: g.ogg
+  - id: letter_h
+    path: h.ogg
+  - id: letter_i
+    path: i.ogg
+  - id: letter_j
+    path: j.ogg
+  - id: letter_k
+    path: k.ogg
+  - id: letter_l
+    path: l.ogg
+  - id: letter_m
+    path: m.ogg
+  - id: letter_n
+    path: n.ogg
+  - id: letter_o
+    path: o.ogg
+  - id: letter_p
+    path: p.ogg
+  - id: letter_q
+    path: q.ogg
+  - id: letter_r
+    path: r.ogg
+  - id: letter_s
+    path: s.ogg
+  - id: letter_t
+    path: t.ogg
+  - id: letter_u
+    path: u.ogg
+  - id: letter_v
+    path: v.ogg
+  - id: letter_w
+    path: w.ogg
+  - id: letter_x
+    path: x.ogg
+  - id: letter_y
+    path: y.ogg
+  - id: letter_z
+    path: z.ogg
+  - id: digit_0
+    path: 0.ogg
+  - id: digit_1
+    path: 1.ogg
+  - id: digit_2
+    path: 2.ogg
+  - id: digit_3
+    path: 3.ogg
+  - id: digit_4
+    path: 4.ogg
+  - id: digit_5
+    path: 5.ogg
+  - id: digit_6
+    path: 6.ogg
+  - id: digit_7
+    path: 7.ogg
+  - id: digit_8
+    path: 8.ogg
+  - id: digit_9
+    path: 9.ogg
+
+mappings:
+  - key: KeyA
+    sound: letter_a
+  - key: KeyB
+    sound: letter_b
+  - key: KeyC
+    sound: letter_c
+  - key: KeyD
+    sound: letter_d
+  - key: KeyE
+    sound: letter_e
+  - key: KeyF
+    sound: letter_f
+  - key: KeyG
+    sound: letter_g
+  - key: KeyH
+    sound: letter_h
+  - key: KeyI
+    sound: letter_i
+  - key: KeyJ
+    sound: letter_j
+  - key: KeyK
+    sound: letter_k
+  - key: KeyL
+    sound: letter_l
+  - key: KeyM
+    sound: letter_m
+  - key: KeyN
+    sound: letter_n
+  - key: KeyO
+    sound: letter_o
+  - key: KeyP
+    sound: letter_p
+  - key: KeyQ
+    sound: letter_q
+  - key: KeyR
+    sound: letter_r
+  - key: KeyS
+    sound: letter_s
+  - key: KeyT
+    sound: letter_t
+  - key: KeyU
+    sound: letter_u
+  - key: KeyV
+    sound: letter_v
+  - key: KeyW
+    sound: letter_w
+  - key: KeyX
+    sound: letter_x
+  - key: KeyY
+    sound: letter_y
+  - key: KeyZ
+    sound: letter_z
+  - key: Num0
+    sound: digit_0
+  - key: Num1
+    sound: digit_1
+  - key: Num2
+    sound: digit_2
+  - key: Num3
+    sound: digit_3
+  - key: Num4
+    sound: digit_4
+  - key: Num5
+    sound: digit_5
+  - key: Num6
+    sound: digit_6
+  - key: Num7
+    sound: digit_7
+  - key: Num8
+    sound: digit_8
+  - key: Num9
+    sound: digit_9

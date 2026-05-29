@@ -1,7 +1,9 @@
 use crate::key_sounds::KeySounds;
+use crate::resolve_sounds_dir;
 use kira::effect::reverb::ReverbBuilder;
 use kira::track::TrackBuilder;
 use kira::{AudioManager, AudioManagerSettings, DefaultBackend};
+use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 
@@ -18,16 +20,17 @@ pub struct SoundSystem {
 impl SoundSystem {
     /// Creates a new `SoundSystem` and starts the sound playback thread.
     pub fn new() -> Self {
+        let sounds_dir = resolve_sounds_dir();
         let (tx, rx) = mpsc::channel();
 
         // Start sound playback thread in background
-        Self::start_sound_thread(rx);
+        Self::start_sound_thread(rx, sounds_dir);
 
         Self { tx }
     }
 
     /// Starts the sound playback thread in a separate thread.
-    fn start_sound_thread(rx: mpsc::Receiver<rdev::Key>) {
+    fn start_sound_thread(rx: mpsc::Receiver<rdev::Key>, sounds_dir: PathBuf) {
         thread::spawn(move || {
             let mut manager = AudioManager::<DefaultBackend>::new(AudioManagerSettings::default())
                 .expect("Failed to create audio manager");
@@ -40,7 +43,7 @@ impl SoundSystem {
                 })
                 .expect("Failed to build track");
 
-            let mut key_sounds = KeySounds::new();
+            let mut key_sounds = KeySounds::new(&sounds_dir);
 
             loop {
                 match rx.recv() {
@@ -82,22 +85,5 @@ impl SoundSystem {
                 eprintln!("Error during key capture: {:?}", error);
             }
         });
-    }
-
-    /// Creates a callback closure for use with rdev::grab().
-    pub fn create_callback(
-        tx: mpsc::Sender<rdev::Key>,
-    ) -> impl Fn(rdev::Event) -> Option<rdev::Event> {
-        move |event: rdev::Event| -> Option<rdev::Event> {
-            match event.event_type {
-                rdev::EventType::KeyPress(key_press) => {
-                    let _ = tx.send(key_press);
-                }
-                rdev::EventType::KeyRelease(_) => {}
-                _ => {}
-            }
-
-            Some(event)
-        }
     }
 }

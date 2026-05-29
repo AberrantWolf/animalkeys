@@ -5,7 +5,6 @@ edition = "2021"
 
 [dependencies]
 animalkeys-shared = { path = "../shared_lib" }
-anyhow = { workspace = true }
 kira = { workspace = true }
 tao = { workspace = true }
 tray-icon = { workspace = true }
